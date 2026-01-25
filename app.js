@@ -1,9 +1,11 @@
 const express = require("express")
-const app = express ("")
+const app = express ()
 
 const userModel = require("./models/user")
 const path = require("path");
 const cookieParser = require("cookie-parser");
+const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
 
 
 app.set("view engine", "ejs");
@@ -14,7 +16,30 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(cookieParser())
 
 app.get('/',(req,res) =>{
-    res.send("hello")
+    res.render("index")
+})
+
+app.post('/register',async (req,res) =>{
+ let {name , username , email , age ,password} = req.body;
+
+   let user = await userModel.findOne({email})  //already email h ya nhi 
+   if(user) return res.status(500).send("user already registered")
+
+    bcrypt.genSalt(10, (err,salt) =>{
+      bcrypt.hash(password,salt,async (err,hash) =>{
+       let user = await userModel.create({
+        username,
+        email,
+        age,
+        name,
+        password: hash,
+       })
+      let token = jwt.sign({email: email, userid: user._id},"shhhhhhhh");
+      res.cookie("token",token)
+      res.send("registered")
+      })
+    })
+  
 })
 
 
