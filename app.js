@@ -18,7 +18,7 @@ app.use(cookieParser())
 app.get('/',(req,res) =>{
     res.render("index")
 })
-app.get('/login',(req,res) =>{
+app.get('/profile',(req,res) =>{
     res.render("login")
 })
 
@@ -53,7 +53,13 @@ app.post('/login',async (req,res) =>{
    if(user) return res.status(500).send("somthing went wrong")
 
     bcrypt.compare(password, password,function(err,result){
-        if(result) res.status(200).send("you can login")
+        if(result) {
+        let token = jwt.sign({email: email, userid: user._id},"shhhhhhhh");
+        res.cookie("token",token)
+        res.status(200).send("you can login")
+    }
+          
+           
             else res.redirect("/login")
     })
 
@@ -66,6 +72,14 @@ app.get('/logout',(req,res) =>{
     res.redirect("/login")
 })
 
+function isLoggedIn (req,res,next){
+    if(req.cookies.token === "") res.send("must be loggin")
+   else{
+  let data = jwt.verify(req.cookies.token,"shhhhhhhh")
+  req.user = data
+}
+next()
+}
 
 
 app.listen(3000,()=>{

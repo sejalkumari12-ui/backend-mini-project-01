@@ -1,6 +1,6 @@
 const mongoose = require("mongoose")
 
-mongoose.connect("mongodb://localhost:27017/miniproject")
+mongoose.connect("mongodb://localhost:27017/miniproject-1")
 
 const userSchema = new mongoose.Schema({
   username:String,
